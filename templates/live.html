@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIVE - Сайлау нәтижелері</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f9; text-align: center; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; margin-bottom: 5px; }
+        .live-badge { background: #ff4757; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; animation: blink 1.5s infinite; display: inline-block; margin-bottom: 20px; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .stat-box { background: #e1f5fe; padding: 20px; border-radius: 15px; border-left: 5px solid #03a9f4; }
+        .stat-box h2 { margin: 0; color: #0288d1; font-size: 2rem; }
+        .stat-box p { margin: 5px 0 0; color: #555; font-weight: bold; }
+
+        .chart-container { position: relative; height: 400px; width: 100%; margin-bottom: 30px; }
+        
+        .log-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .log-table th, .log-table td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+        .log-table th { background: #f8f9fa; color: #777; }
+        .voter-name { font-weight: bold; color: #2c3e50; }
+        .time-tag { color: #999; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="live-badge">● LIVE ТІКЕЛЕЙ ЭФИР</div>
+        <h1>Сайлау нәтижелері</h1>
+        <p style="color: #7f8c8d;">S. Tolybekov IT School-Lyceum №3</p>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <h2 id="total-votes">0</h2>
+                <p>Барлық дауыс саны</p>
+            </div>
+            <div class="stat-box" style="border-left-color: #4caf50; background: #e8f5e9;">
+                <h2 id="total-reg" style="color: #2e7d32;">0</h2>
+                <p>Тіркелген оқушылар</p>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="resultsChart"></canvas>
+        </div>
+
+        <h3 style="text-align: left; margin-top: 40px;">Соңғы дауыс бергендер:</h3>
+        <table class="log-table">
+            <thead>
+                <tr>
+                    <th>Оқушы</th>
+                    <th>Сыныбы</th>
+                    <th>Уақыты</th>
+                </tr>
+            </thead>
+            <tbody id="vote-logs">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        let myChart;
+
+        async function updateStats() {
+            try {
+                const response = await fetch('/get_stats');
+                const data = await response.json();
+
+                // Жалпы сандарды жаңарту
+                document.getElementById('total-votes').innerText = data.total_votes;
+                document.getElementById('total-reg').innerText = data.total_reg;
+
+                // График мәліметтері
+                const labels = Object.keys(data.results);
+                const values = Object.values(data.results);
+
+                if (myChart) {
+                    myChart.data.labels = labels;
+                    myChart.data.datasets[0].data = values;
+                    myChart.update();
+                } else {
+                    const ctx = document.getElementById('resultsChart').getContext('2d');
+                    myChart = new Chart(ctx, {
+                        type: 'bar', // Немесе 'pie' (дөңгелек)
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Дауыс саны',
+                                data: values,
+                                backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'],
+                                borderRadius: 10
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                        }
+                    });
+                }
+
+                // Логтарды жаңарту
+                const logTable = document.getElementById('vote-logs');
+                logTable.innerHTML = '';
+                data.logs.forEach(log => {
+                    const row = `<tr>
+                        <td class="voter-name">${log.Name}</td>
+                        <td>${log.Class}</td>
+                        <td class="time-tag">${log.Time}</td>
+                    </tr>`;
+                    logTable.innerHTML += row;
+                });
+
+            } catch (error) {
+                console.error("Статистиканы алу мүмкін болмады:", error);
+            }
+        }
+
+        // Әр 5 секунд сайын автоматты жаңарту
+        setInterval(updateStats, 5000);
+        window.onload = updateStats;
+    </script>
+	<script>
+let myChart;
+
+async function updateStats() {
+    try {
+        const response = await fetch('/get_stats');
+        const data = await response.json();
+        console.log(data); // для отладки
+
+        // Общие числа
+        document.getElementById('total-votes').innerText = data.total_votes;
+        document.getElementById('total-reg').innerText = data.total_reg;
+
+        // График
+        const labels = Object.keys(data.results);
+        const values = Object.values(data.results);
+
+        if (myChart) {
+            myChart.data.labels = labels;
+            myChart.data.datasets[0].data = values;
+            myChart.update();
+        } else {
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Дауыс саны',
+                        data: values,
+                        backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'],
+                        borderRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+        }
+
+        // Таблица последних голосов
+        const logTable = document.getElementById('vote-logs');
+        logTable.innerHTML = '';
+        data.logs.forEach(log => {
+            const row = `<tr>
+                <td class="voter-name">${log.Name || log.name}</td>
+                <td>${log.Class || log.class}</td>
+                <td class="time-tag">${log.Time || log.time}</td>
+            </tr>`;
+            logTable.innerHTML += row;
+        });
+
+    } catch (error) {
+        console.error("Не удалось обновить статистику:", error);
+    }
+}
+
+// Автообновление каждые 5 секунд
+setInterval(updateStats, 5000);
+window.onload = updateStats;
+</script>
+
+</body>
+</html>

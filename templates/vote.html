@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дауыс беру - FaceID</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        #candidates-list { display: none; margin-top: 30px; }
+        .candidate-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 10px;
+            display: inline-block;
+            width: 250px;
+            text-align: center;
+            background: white;
+        }
+        .candidate-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="auth-section">
+            <h1>Тұлғаны растау</h1>
+            <div class="camera-container">
+                <video id="video" autoplay playsinline></video>
+                <div id="silhouette" class="pulse-animation"></div>
+            </div>
+            <h3 id="status-label">FaceID іске қосылуда...</h3>
+        </div>
+
+        <div id="candidates-list">
+            <h2 id="welcome-user">Қош келдіңіз!</h2>
+            <div class="candidates-grid">
+                {% for c in candidates %}
+                <div class="candidate-card">
+                    <img src="{{ c.Photo }}" alt="{{ c.Name }}">
+                    <h3>{{ c.Name }}</h3>
+                    <p>{{ c.Slogan }}</p>
+                    <button onclick="castVote('{{ c.Name }}')" class="btn-primary">Дауыс беру</button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/script.js"></script>
+    <script>
+        let userData = null;
+
+        // ✅ ИСПРАВЛЕНО
+        window.onload = () => {
+            initFaceID('verify');  // ← было с callback (ошибка)
+        };
+
+        // ✅ ОБРАБОТКА результата FaceID
+        window.onFaceSuccess = (result) => {
+            userData = result;
+
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('candidates-list').style.display = 'block';
+
+            document.getElementById('welcome-user').innerText =
+                `Қош келдіңіз, ${result.name}!`;
+        };
+
+        async function castVote(candidateName) {
+
+            // ✅ защита (чтобы не падало)
+            if (!userData) {
+                alert("Пайдаланушы табылмады!");
+                return;
+            }
+
+            const res = await fetch('/cast_vote', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    name: userData.name,
+                    class: userData.class,
+                    candidate: candidateName
+                })
+            });
+
+            if (res.ok) {
+                alert("Дауысыңыз қабылданды! Рақмет.");
+                window.location.href = '/';
+            }
+        }
+    </script>
+</body>
+</html>

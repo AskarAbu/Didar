@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Басқару панелі</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { background: #f4f7f9; font-family: 'Montserrat', sans-serif; padding: 20px; }
+        .header { background: white; padding: 20px 40px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #00afca; }
+        .container { max-width: 1000px; margin: 30px auto; display: grid; grid-template-columns: 1fr 1.2fr; gap: 30px; }
+        .box { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #ddd; box-sizing: border-box; }
+        .btn-add { background: #00afca; color: white; border: none; font-weight: bold; cursor: pointer; }
+        .c-item { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee; }
+        .c-item img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+        .btn-delete { color: #ef4444; cursor: pointer; text-decoration: none; font-size: 1.2rem; transition: 0.3s; }
+        .btn-delete:hover { transform: scale(1.2); }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2 style="color:#003366; margin:0;">Админ Панель</h2>
+        <a href="/logout" style="color:#ef4444; text-decoration:none; font-weight:bold;">ШЫҒУ (Logout)</a>
+    </div>
+
+    <div class="container">
+        <div class="box">
+            <h3><i class="fas fa-user-plus"></i> Жаңа кандидат</h3>
+            <form action="/add_candidate" method="POST" enctype="multipart/form-data">
+                <input type="text" name="name" placeholder="Аты-жөні" required>
+                <input type="text" name="slogan" placeholder="Бағдарламасы">
+                <input type="file" name="photo">
+                <button type="submit" class="btn-add">ҚОСУ</button>
+            </form>
+        </div>
+
+        <div class="box">
+            <h3><i class="fas fa-list"></i> Тізім</h3>
+            {% for c in candidates %}
+            <div class="c-item">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <img src="{{ c.Photo }}">
+                    <div>
+                        <div style="font-weight:600;">{{ c.Name }}</div>
+                        <div style="font-size:0.8rem; color:#888;">ID: {{ c.ID }}</div>
+                    </div>
+                </div>
+                <a href="/delete_candidate/{{ c.ID }}" class="btn-delete" 
+                   onclick="return confirm('Кандидатты өшіруді растайсыз ба?')">
+                    <i class="fas fa-trash-alt"></i>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

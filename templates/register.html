@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тіркелу - FaceID жүйесі</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        /* Камераны басында жасыру */
+        #camera-wrapper { display: none; text-align: center; }
+        .form-section { margin-top: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Пайдаланушыны тіркеу</h1>
+        
+        <div id="form-box" class="form-section">
+            <div class="form-group">
+                <input type="text" id="name" placeholder="Толық аты-жөніңіз" required>
+            </div>
+            <div class="form-group">
+                <input type="text" id="class" placeholder="Сыныбыңыз (мысалы: 11А)" required>
+            </div>
+            <button id="start-btn" onclick="startRegistrationProcess()" class="btn-primary">Тіркелуді бастау</button>
+        </div>
+
+        <div id="camera-wrapper">
+            <div class="camera-container">
+                <video id="video" width="640" height="480" autoplay playsinline muted></video>
+                <div id="silhouette" class="pulse-animation"></div>
+                <div class="scanner-line" id="scanner"></div>
+            </div>
+            <h3 id="status-label">Дайындалыңыз...</h3>
+        </div>
+        
+        <br>
+        <a href="/" class="back-link">← Басты бетке қайту</a>
+    </div>
+
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
